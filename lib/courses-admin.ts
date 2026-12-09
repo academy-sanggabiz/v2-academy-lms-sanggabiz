@@ -71,6 +71,14 @@ export type AdminCourseDetail = CourseDetail & {
   require_prerequisites: boolean
   prerequisites: CoursePrerequisite[]
   certificate_settings: CourseCertificateSettings | null
+  /**
+   * Kode pendaftaran, dari `course_enrol_codes` -- bukan kolom di `courses`.
+   *
+   * Tabelnya terpisah karena RLS mengunci baris, bukan kolom: `courses` boleh
+   * dibaca peserta dan pengunjung, jadi kode yang disimpan di sana ikut
+   * terkirim ke peramban semua orang.
+   */
+  kode_enrol: string | null
 }
 
 /** Server-only admin data access for course authoring -- never import from a Client Component. */
@@ -223,6 +231,15 @@ export async function getCourseDetailForAdmin(id: string): Promise<AdminCourseDe
     .select("*", { count: "exact", head: true })
     .eq("course_id", id)
 
+  // Kodenya tidak bisa ikut di `select` besar di bawah: tabelnya sengaja tidak
+  // punya relasi yang boleh dibaca peserta, jadi dibaca sendiri dengan policy
+  // pemilik kursus.
+  const kodePromise = supabase
+    .from("course_enrol_codes")
+    .select("kode")
+    .eq("course_id", id)
+    .maybeSingle<{ kode: string }>()
+
   const { data, error } = await supabase
     .from("courses")
     .select(
@@ -306,11 +323,12 @@ export async function getCourseDetailForAdmin(id: string): Promise<AdminCourseDe
 
   const lessonIds = sections.flatMap((s) => s.lessons.map((l) => l.id))
 
-  const [{ count: resourceCount }, { count: enrolledCount }] = await Promise.all([
+  const [{ count: resourceCount }, { count: enrolledCount }, { data: kodeRow }] = await Promise.all([
     lessonIds.length > 0
       ? supabase.from("resources").select("*", { count: "exact", head: true }).in("lesson_id", lessonIds)
       : Promise.resolve({ count: 0 }),
     enrolledCountPromise,
+    kodePromise,
   ])
 
   return {
@@ -319,6 +337,7 @@ export async function getCourseDetailForAdmin(id: string): Promise<AdminCourseDe
     instructor,
     prerequisites,
     certificate_settings: certificateSettingsRow as CourseCertificateSettings | null,
+    kode_enrol: kodeRow?.kode ?? null,
     resource_count: resourceCount ?? 0,
     enrolled_count: enrolledCount ?? 0,
   }
@@ -826,6 +845,26 @@ export async function saveCourseDraft(
     })
     .eq("id", courseId)
   if (courseError) return wrapSaveError("detail kursus", courseError.message)
+
+  /*
+   * Kode pendaftaran ditulis ke tabelnya sendiri, bukan ke `courses`.
+   *
+   * Baris dihapus ketika kodenya dikosongkan -- ketiadaan baris itulah yang
+   * membuat `is_open_enrollment_course()` kembali mengizinkan pendaftaran
+   * bebas. Menyimpan string kosong akan membuat kursusnya terkunci selamanya
+   * oleh kode yang tidak bisa diketik siapa pun.
+   */
+  const kodeBaru = draft.kodeEnrol.trim()
+  const { error: kodeError } = kodeBaru
+    ? await supabase
+        .from("course_enrol_codes")
+        .upsert({ course_id: courseId, kode: kodeBaru, updated_at: new Date().toISOString() }, { onConflict: "course_id" })
+    : await supabase.from("course_enrol_codes").delete().eq("course_id", courseId)
+
+  if (kodeError) {
+    console.error("saveCourseDraft (kode enrol) failed:", kodeError.message)
+    return { error: dbErrorMessage(kodeError.message, "Gagal menyimpan kode pendaftaran.") }
+  }
 
   if (sectionRows.length > 0) {
     const { error } = await supabase.from("course_sections").upsert(sectionRows, { onConflict: "id" })

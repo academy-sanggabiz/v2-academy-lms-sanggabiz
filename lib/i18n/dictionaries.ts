@@ -467,6 +467,10 @@ export type Dictionary = {
     enrollmentSettings: string
     privateCourse: string
     privateDesc: string
+    enrolCodeLabel: string
+    enrolCodeDesc: string
+    enrolCodePlaceholder: string
+    enrolCodeActive: string
     draftWarnTitle: string
     draftWarnRest: string
     privateNote: string
@@ -1274,6 +1278,10 @@ export type Dictionary = {
     benefitCertificateDesc: string
     enroll: string
     enrollFree: string
+    codeNeededTitle: string
+    codeNeededDesc: string
+    codeLabel: string
+    codePlaceholder: string
     loginToEnroll: string
     loginNote: string
     alreadyEnrolled: string
@@ -2200,6 +2208,12 @@ const id: Dictionary = {
       "Peserta yang diundang belum dapat membukanya sampai Anda menekan Terbitkan. Pengaturan privat hanya mengatur siapa yang dapat menemukannya, bukan apakah kursus sudah tayang.",
     privateNote:
       "Peserta tidak dapat mendaftar sendiri ke kursus privat, jadi opsi harga di bawah hanya berlaku jika nanti kursus dijadikan publik.",
+    enrolCodeLabel: "Kode pendaftaran",
+    enrolCodeDesc:
+      "Kosongkan agar siapa pun bisa mendaftar. Diisi berarti kursus tetap tampil di katalog, tetapi hanya yang punya kode dapat mendaftar.",
+    enrolCodePlaceholder: "Misalnya CUTI2026",
+    enrolCodeActive:
+      "Bagikan kode ini di luar sistem: dicetak, dikirim lewat pesan, atau disebut di ruang pelatihan.",
     publicDesc: "Siapa pun dapat mendaftar tanpa biaya.",
     paidDesc: "Peserta membayar harga tetap untuk mendaftar.",
     priceLabel: "Harga",
@@ -2960,6 +2974,10 @@ const id: Dictionary = {
     benefitCertificateDesc: "Terbit otomatis setelah seluruh pelajaran selesai dan nilai kelulusan tercapai.",
     enroll: "Daftar kelas ini",
     enrollFree: "Daftar, tanpa biaya",
+    codeNeededTitle: "Kelas ini perlu kode",
+    codeNeededDesc: "Mintalah kodenya kepada pengelola atau pengajar Anda.",
+    codeLabel: "Kode pendaftaran",
+    codePlaceholder: "Ketik kodenya",
     loginToEnroll: "Masuk untuk mendaftar",
     loginNote: "Anda akan diminta masuk dulu, lalu kembali ke halaman ini.",
     alreadyEnrolled: "Anda sudah terdaftar di kelas ini.",
@@ -3907,6 +3925,12 @@ const en: Dictionary = {
       "Invited learners cannot open it until you press Publish. The private setting only controls who can find it, not whether it is live.",
     privateNote:
       "Learners cannot enroll themselves in a private course, so the pricing options below only apply if the course is later made public.",
+    enrolCodeLabel: "Enrolment code",
+    enrolCodeDesc:
+      "Leave empty so anyone can enrol. Filled in means the course stays in the catalogue, but only people with the code can enrol.",
+    enrolCodePlaceholder: "For example CUTI2026",
+    enrolCodeActive:
+      "Share this code outside the system: printed, sent in a message, or read out in the training room.",
     publicDesc: "Anyone can enroll at no cost.",
     paidDesc: "Learners pay a fixed price to enroll.",
     priceLabel: "Price",
@@ -4665,6 +4689,10 @@ const en: Dictionary = {
     benefitCertificateDesc: "Issued automatically once every lesson is done and the passing grade is reached.",
     enroll: "Enrol in this class",
     enrollFree: "Enrol, free of charge",
+    codeNeededTitle: "This class needs a code",
+    codeNeededDesc: "Ask your administrator or instructor for the code.",
+    codeLabel: "Enrolment code",
+    codePlaceholder: "Type the code",
     loginToEnroll: "Sign in to enrol",
     loginNote: "You will be asked to sign in first, then brought back to this page.",
     alreadyEnrolled: "You are already enrolled in this class.",

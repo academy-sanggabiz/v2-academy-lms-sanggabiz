@@ -53,7 +53,7 @@ export function SettingsTab({
     advanced: t.editor.levelAdvanced,
   }
 
-  function setField<K extends "level" | "isPrivate" | "enrollmentMode" | "price">(
+  function setField<K extends "level" | "isPrivate" | "enrollmentMode" | "price" | "kodeEnrol">(
     key: K,
     value: (typeof draft)[K]
   ) {
@@ -115,6 +115,30 @@ export function SettingsTab({
           <p className="text-xs text-muted-foreground">
             {t.editor.privateNote}
           </p>
+        )}
+
+        {/*
+          Keadaan ketiga di antara publik bebas dan privat: kursusnya tetap
+          terlihat di katalog, hanya pendaftarannya yang dikunci. Disembunyikan
+          saat privat, karena kursus privat sudah tidak bisa didaftar sendiri --
+          dua kunci untuk satu pintu hanya membingungkan.
+        */}
+        {!draft.isPrivate && (
+          <div className="space-y-1.5 rounded-lg border border-border p-3">
+            <Label htmlFor="kodeEnrol" className="text-sm font-medium">
+              {t.editor.enrolCodeLabel}
+            </Label>
+            <p className="text-xs text-muted-foreground">{t.editor.enrolCodeDesc}</p>
+            <Input
+              id="kodeEnrol"
+              value={draft.kodeEnrol}
+              placeholder={t.editor.enrolCodePlaceholder}
+              onChange={(e) => setField("kodeEnrol", e.target.value)}
+            />
+            {draft.kodeEnrol.trim() !== "" && (
+              <p className="text-xs text-muted-foreground">{t.editor.enrolCodeActive}</p>
+            )}
+          </div>
         )}
         <RadioGroup
           value={draft.enrollmentMode}

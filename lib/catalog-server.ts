@@ -319,6 +319,26 @@ export async function isCertificateEnabled(courseId: string): Promise<boolean> {
  * tidak ada `auth.uid()` -- dan itu persis jalan buntu yang ingin dihindari
  * halaman ini.
  */
+/**
+ * Apakah kursusnya minta kode untuk mendaftar.
+ *
+ * Lewat fungsi basis data, bukan dengan membaca `course_enrol_codes`: tabel
+ * itu hanya boleh dibaca pemilik kursus, dan halaman ini dibuka peserta serta
+ * pengunjung. Fungsinya menjawab ya/tidak tanpa memberi tahu kodenya.
+ */
+export async function kursusButuhKode(id: string): Promise<boolean> {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc("kursus_butuh_kode", { cid: id })
+  if (error) {
+    console.error("kursusButuhKode gagal:", error.message)
+    // Gagal baca dianggap TIDAK berkode: menampilkan kotak kode pada kursus
+    // bebas membuat orang mengetik kode yang tidak ada. Pagarnya tetap di
+    // basis data, jadi salah tebak di sini tidak membuka akses apa pun.
+    return false
+  }
+  return data === true
+}
+
 export async function isSignedIn(): Promise<boolean> {
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
