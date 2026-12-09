@@ -106,6 +106,14 @@ export type CourseDraft = {
   enrollmentMode: "free" | "paid"
   price: number
   isPrivate: boolean
+  /**
+   * Kode yang harus diketik peserta untuk mendaftar. Kosong = bebas.
+   *
+   * Keadaan ketiga di antara "publik bebas" dan "privat": kursusnya tetap
+   * terlihat di katalog, hanya pendaftarannya yang dikunci. Pagarnya di
+   * basis data (`gabung_dengan_kode`), bukan di layar ini.
+   */
+  kodeEnrol: string
   // Minimum weighted final course grade for certificate eligibility.
   passingGrade: number
   // A real courses column, previously written outside the form by
@@ -344,6 +352,7 @@ export function draftFromDetail(course: AdminCourseDetail): CourseDraft {
     enrollmentMode: course.price > 0 ? "paid" : "free",
     price: course.price ?? 0,
     isPrivate: course.is_private,
+    kodeEnrol: course.kode_enrol ?? "",
     passingGrade: course.passing_grade,
     requirePrerequisites: course.require_prerequisites,
     sequential: course.sequential ?? false,
@@ -545,6 +554,12 @@ export const courseDraftSchema = z.object({
   enrollmentMode: z.enum(["free", "paid"]),
   price: z.number().min(0, "Harga tidak boleh negatif"),
   isPrivate: z.boolean(),
+  // Panjang minimumnya ditegakkan di basis data juga (constraint
+  // courses_kode_enrol_panjang); di sini supaya penyusun tahu sebelum simpan.
+  kodeEnrol: z
+    .string()
+    .refine((v) => v.trim() === "" || v.trim().length >= 6, "Kode minimal 6 karakter")
+    .default(""),
   passingGrade: z.number().int().min(0).max(100),
   requirePrerequisites: z.boolean(),
   sequential: z.boolean(),
@@ -566,4 +581,5 @@ export type CourseFormValues = Pick<
   | "enrollmentMode"
   | "price"
   | "isPrivate"
+  | "kodeEnrol"
 >

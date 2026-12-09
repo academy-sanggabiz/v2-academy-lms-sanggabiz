@@ -7,7 +7,14 @@ import { recordEnrollmentTransaction } from "@/lib/transactions-server"
 
 export type EnrollResult = { ok: true } | { ok: false; error: string }
 
-export async function enroll(courseId: string): Promise<EnrollResult> {
+/**
+ * `kode` hanya dipakai untuk kursus berkode, dan TIDAK diperiksa di sini.
+ *
+ * Pemeriksaannya di `gabung_dengan_kode()` di basis data, karena peserta bisa
+ * memanggil REST langsung tanpa melewati action ini sama sekali. Yang di sini
+ * hanya memilih jalur dan menerjemahkan alasannya jadi kalimat.
+ */
+export async function enroll(courseId: string, kode?: string): Promise<EnrollResult> {
   if (!courseId) return { ok: false, error: "Kursus tidak ditemukan." }
 
   const supabase = await createClient()
@@ -43,16 +50,47 @@ export async function enroll(courseId: string): Promise<EnrollResult> {
     }
   }
 
-  const { error } = await supabase
-    .from("enrollments")
-    .upsert(
-      { learner_id: userId, course_id: courseId },
-      { onConflict: "learner_id,course_id", ignoreDuplicates: true }
-    )
+  /*
+   * Kursus berkode tidak bisa didaftar lewat penyisipan biasa: policy-nya
+   * menolak, karena `is_open_enrollment_course()` mengembalikan false begitu
+   * kursusnya punya baris kode. Jalurnya fungsi basis data di bawah.
+   */
+  const { data: butuhKode } = await supabase.rpc("kursus_butuh_kode", { cid: courseId })
 
-  if (error) {
-    console.error("enroll failed:", error.message)
-    return { ok: false, error: "Gagal mendaftar ke kursus. Coba lagi." }
+  if (butuhKode === true) {
+    const { data: hasil, error: rpcError } = await supabase.rpc("gabung_dengan_kode", {
+      p_course_id: courseId,
+      p_kode: kode ?? "",
+    })
+
+    if (rpcError) {
+      console.error("gabung_dengan_kode failed:", rpcError.message)
+      return { ok: false, error: "Gagal mendaftar ke kursus. Coba lagi." }
+    }
+    if (hasil === "kode_salah") {
+      return { ok: false, error: "Kodenya tidak cocok. Periksa lagi, atau minta kode terbaru ke pengelola." }
+    }
+    if (hasil === "berbayar") {
+      return {
+        ok: false,
+        error: "Kursus ini berbayar dan belum bisa didaftar sendiri. Hubungi pengelola untuk didaftarkan.",
+      }
+    }
+    if (hasil !== "ok") {
+      return { ok: false, error: "Kursus ini tidak bisa didaftar sendiri. Hubungi pengelola." }
+    }
+  } else {
+    const { error } = await supabase
+      .from("enrollments")
+      .upsert(
+        { learner_id: userId, course_id: courseId },
+        { onConflict: "learner_id,course_id", ignoreDuplicates: true }
+      )
+
+    if (error) {
+      console.error("enroll failed:", error.message)
+      return { ok: false, error: "Gagal mendaftar ke kursus. Coba lagi." }
+    }
   }
 
   await recordEnrollmentTransaction(supabase, userId, courseId)

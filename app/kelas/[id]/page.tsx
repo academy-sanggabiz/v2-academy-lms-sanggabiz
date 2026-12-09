@@ -14,7 +14,7 @@ import {
   Users,
 } from "lucide-react"
 
-import { getCatalogCourse, isCertificateEnabled, isSignedIn } from "@/lib/catalog-server"
+import { getCatalogCourse, isCertificateEnabled, isSignedIn, kursusButuhKode } from "@/lib/catalog-server"
 import { getCourseDetail } from "@/lib/courses-server"
 import { getEnrollmentProgress } from "@/lib/enrollments-server"
 import { getLandingTheme } from "@/lib/landing-server"
@@ -69,10 +69,11 @@ export default async function PratinjauKelasPage({
 
   if (!course || !detail) notFound()
 
-  const [{ enrolled }, bersertifikat, masuk] = await Promise.all([
+  const [{ enrolled }, bersertifikat, masuk, butuhKode] = await Promise.all([
     getEnrollmentProgress(id),
     isCertificateEnabled(id),
     isSignedIn(),
+    kursusButuhKode(id),
   ])
 
   const level = normalizeLevel(course.level)
@@ -89,7 +90,9 @@ export default async function PratinjauKelasPage({
       ? "anon"
       : berbayar
         ? "berbayar"
-        : "dapat-daftar"
+        : butuhKode
+          ? "butuh-kode"
+          : "dapat-daftar"
 
   const jumlahModul = detail.sections.filter((s) => s.lessons.length > 0).length
   const jumlahKuis = detail.sections
