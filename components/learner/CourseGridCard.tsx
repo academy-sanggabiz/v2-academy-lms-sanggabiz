@@ -149,6 +149,9 @@ export function CourseGridCard({
                   : "not_started"
           }
           className="h-11 min-w-0 @[22rem]:flex-1"
+          // Kartu sempit: kursus berkode dibawa ke halamannya, bukan diberi
+          // formulir yang tidak muat. Lihat catatan di EnrollButton.
+          kodeDi="halaman"
         />
       </div>
     </div>

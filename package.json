@@ -20,6 +20,7 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "test:rls": "node scripts/redirect-check.mjs && node scripts/rls-check.mjs",
     "test:rls:mvp": "node scripts/rls-mvp-check.mjs",
+    "test:voucher": "node scripts/uji-voucher.mjs",
     "test:interaktif": "npx --yes tsx scripts/uji-materi-interaktif.ts",
     "test:markdown": "npx --yes tsx scripts/uji-markdown.ts",
     "postinstall": "node scripts/salin-swagger.mjs",

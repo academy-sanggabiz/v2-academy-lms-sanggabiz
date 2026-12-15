@@ -842,6 +842,10 @@ export async function saveCourseDraft(
       requirements: linesToArray(toPlainText(draft.requirementsText)),
       require_prerequisites: draft.requirePrerequisites,
       sequential: draft.sequential,
+      // Kosong disimpan sebagai NULL, bukan "": constraint
+      // courses_link_beli_https menolak string kosong, dan NULL adalah yang
+      // dibaca halaman kelas sebagai "tidak ada tombol beli".
+      link_beli: draft.linkBeli.trim() || null,
     })
     .eq("id", courseId)
   if (courseError) return wrapSaveError("detail kursus", courseError.message)

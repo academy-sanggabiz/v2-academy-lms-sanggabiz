@@ -47,6 +47,16 @@ export type Course = {
   passing_grade: number
   /** true = peserta harus menyelesaikan pelajaran berurutan (lib/lesson-access.ts). */
   sequential: boolean
+  /**
+   * Tautan produk di penyedia pembayaran luar (Lynk.id).
+   *
+   * Sengaja publik, tidak seperti kode pendaftaran: tombol "Beli" harus
+   * terlihat oleh pengunjung yang belum punya akun, karena merekalah calon
+   * pembelinya. Kosong berarti tombol Beli tidak ditampilkan sama sekali --
+   * tombol beli yang tidak mengarah ke mana-mana lebih buruk daripada tidak
+   * ada tombol.
+   */
+  link_beli: string | null
   created_by: string | null
   created_at: string
   updated_at: string

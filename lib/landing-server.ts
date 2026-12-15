@@ -85,6 +85,26 @@ export async function getLandingBlocks(locale: Locale = "id"): Promise<LandingBl
   return defaultBlocks(await getLandingContent())
 }
 
+/**
+ * Nomor WhatsApp pengelola, satu-satunya di sistem ini.
+ *
+ * Dibaca dari blok halaman depan, bukan dari setelan tersendiri. Satu nomor
+ * dengan dua tempat pengaturan adalah cara tercepat punya dua nomor berbeda
+ * di satu produk, dan nomor yang salah di halaman pembayaran berarti pembeli
+ * yang menyerah.
+ *
+ * Blok yang DISEMBUNYIKAN tetap dibaca. Menyembunyikan tombol mengambang di
+ * halaman depan adalah keputusan tampilan halaman itu; ia tidak berarti
+ * nomornya tidak berlaku lagi. Yang membuat tautan ini hilang hanyalah
+ * ketiadaan bloknya -- dan ketika itu terjadi, barisnya tidak muncul sama
+ * sekali, bukan menjadi tautan rusak.
+ */
+export async function getKontakWhatsapp(): Promise<string | null> {
+  const blocks = await getLandingBlocks("id")
+  const wa = blocks.find((b) => b.type === "whatsapp")
+  return wa && "number" in wa && wa.number.trim() ? wa.number : null
+}
+
 /** Apakah versi Inggris halaman depan sudah pernah disimpan. */
 export async function hasEnglishLandingBlocks(): Promise<boolean> {
   const supabase = await createClient()
