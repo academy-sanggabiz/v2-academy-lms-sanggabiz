@@ -17,7 +17,8 @@ import {
 import { getCatalogCourse, isCertificateEnabled, isSignedIn, kursusButuhKode } from "@/lib/catalog-server"
 import { getCourseDetail } from "@/lib/courses-server"
 import { getEnrollmentProgress } from "@/lib/enrollments-server"
-import { getLandingTheme } from "@/lib/landing-server"
+import { getKontakWhatsapp, getLandingTheme } from "@/lib/landing-server"
+import { waHref } from "@/lib/whatsapp"
 import { themeStyle } from "@/lib/landing-theme"
 import { getTranslations } from "@/lib/i18n/server"
 import { formatCourseAccess } from "@/lib/courses"
@@ -69,30 +70,50 @@ export default async function PratinjauKelasPage({
 
   if (!course || !detail) notFound()
 
-  const [{ enrolled }, bersertifikat, masuk, butuhKode] = await Promise.all([
+  const [{ enrolled }, bersertifikat, masuk, butuhKode, nomorWa] = await Promise.all([
     getEnrollmentProgress(id),
     isCertificateEnabled(id),
     isSignedIn(),
     kursusButuhKode(id),
+    getKontakWhatsapp(),
   ])
 
   const level = normalizeLevel(course.level)
   const price = formatCourseAccess(course, t.courses)
   const berbayar = course.price > 0
 
-  // Urutannya penting: pengunjung yang belum masuk tidak boleh melihat tombol
-  // daftar sama sekali, bahkan untuk kelas publik -- `enroll` akan menolaknya
-  // karena tidak ada sesi, dan tombol yang pasti gagal lebih buruk daripada
-  // tombol yang jujur menyebut langkah berikutnya.
+  /*
+   * Urutannya penting, dan `berbayar` sengaja di atas `anon`.
+   *
+   * Untuk kelas gratis, pengunjung yang belum masuk tidak boleh melihat
+   * tombol daftar sama sekali: `enroll` akan menolaknya karena tidak ada
+   * sesi, dan tombol yang pasti gagal lebih buruk daripada tombol yang jujur
+   * menyebut langkah berikutnya.
+   *
+   * Kelas berbayar justru kebalikannya. Tombol belinya mengantar ke luar,
+   * tidak menyentuh basis data, dan calon pembeli hampir selalu belum punya
+   * akun -- menyembunyikan tombol beli dari mereka berarti menyembunyikannya
+   * dari satu-satunya orang yang akan menekannya. Panelnya sendiri yang
+   * meminta mereka masuk, tapi baru pada langkah menukar kode.
+   */
   const state: EnrollState = enrolled
     ? "terdaftar"
-    : !masuk
-      ? "anon"
-      : berbayar
-        ? "berbayar"
+    : berbayar
+      ? "berbayar"
+      : !masuk
+        ? "anon"
         : butuhKode
           ? "butuh-kode"
           : "dapat-daftar"
+
+  // Pesan pembukanya menyebut nama kelasnya, supaya tim tidak perlu bertanya
+  // balik "kelas yang mana" -- satu putaran tanya-jawab di WhatsApp sering
+  // memakan sehari. Hanya dibentuk untuk kelas berbayar: di kelas gratis
+  // tidak ada kendala pembayaran yang perlu ditanyakan.
+  const kontakHref =
+    berbayar && nomorWa
+      ? waHref(nomorWa, `${t.catalog.contactAdminMessage} ${course.title}`)
+      : null
 
   const jumlahModul = detail.sections.filter((s) => s.lessons.length > 0).length
   const jumlahKuis = detail.sections
@@ -283,7 +304,14 @@ export default async function PratinjauKelasPage({
                 />
 
                 <div className="mb-4">
-                  <EnrollPanel courseId={course.id} state={state} priceLabel={price} />
+                  <EnrollPanel
+                    courseId={course.id}
+                    state={state}
+                    priceLabel={price}
+                    linkBeli={course.link_beli}
+                    kontakHref={kontakHref}
+                    masuk={masuk}
+                  />
                 </div>
 
                 <h2 className="mb-2.5 text-sm font-bold">{t.catalog.courseFacts}</h2>

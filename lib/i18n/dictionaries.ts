@@ -471,6 +471,39 @@ export type Dictionary = {
     enrolCodeDesc: string
     enrolCodePlaceholder: string
     enrolCodeActive: string
+    buyLinkLabel: string
+    buyLinkDesc: string
+    buyLinkPlaceholder: string
+    buyLinkNote: string
+    enrolModeTitle: string
+    enrolModeNone: string
+    enrolModeNoneDesc: string
+    enrolModeShared: string
+    enrolModeSharedDesc: string
+    enrolModeVoucher: string
+    enrolModeVoucherDesc: string
+    voucherImmediate: string
+    voucherCountLabel: string
+    voucherPrefixLabel: string
+    voucherPrefixPlaceholder: string
+    voucherNoteLabel: string
+    voucherNotePlaceholder: string
+    voucherCreate: string
+    voucherCreating: string
+    voucherEmpty: string
+    voucherSummary: string
+    voucherCopyNext: string
+    voucherCopied: string
+    voucherNoneLeft: string
+    voucherExport: string
+    voucherDeleteOne: string
+    voucherDeleteUnused: string
+    voucherDeleting: string
+    voucherStatusUnused: string
+    voucherStatusUsed: string
+    voucherLoading: string
+    voucherSharedLeft: string
+    voucherStillActive: string
     draftWarnTitle: string
     draftWarnRest: string
     privateNote: string
@@ -1282,6 +1315,12 @@ export type Dictionary = {
     codeNeededDesc: string
     codeLabel: string
     codePlaceholder: string
+    buyAtProvider: string
+    buyDesc: string
+    haveCodeTitle: string
+    haveCodeSignIn: string
+    contactAdmin: string
+    contactAdminMessage: string
     loginToEnroll: string
     loginNote: string
     alreadyEnrolled: string
@@ -2214,6 +2253,46 @@ const id: Dictionary = {
     enrolCodePlaceholder: "Misalnya CUTI2026",
     enrolCodeActive:
       "Bagikan kode ini di luar sistem: dicetak, dikirim lewat pesan, atau disebut di ruang pelatihan.",
+    buyLinkLabel: "Tautan pembelian",
+    buyLinkDesc:
+      "Alamat produk ini di Lynk.id. Diisi berarti tombol Beli muncul di halaman kelas.",
+    buyLinkPlaceholder: "https://lynk.id/namaanda/produk",
+    buyLinkNote:
+      "Kosongkan jika kelas ini belum dijual. Tombol Beli tidak akan ditampilkan.",
+    enrolModeTitle: "Cara pendaftaran",
+    enrolModeNone: "Siapa pun boleh mendaftar",
+    enrolModeNoneDesc: "Tanpa kode. Satu klik langsung masuk kelas.",
+    enrolModeShared: "Satu kode untuk semua",
+    enrolModeSharedDesc:
+      "Kode yang sama dipakai banyak orang. Cocok untuk satu angkatan pelatihan, bukan untuk penjualan.",
+    enrolModeVoucher: "Kode sekali pakai",
+    enrolModeVoucherDesc:
+      "Tiap kode hanya bisa ditukar satu orang, lalu habis. Inilah yang dipakai untuk kelas berbayar.",
+    voucherImmediate:
+      "Kode tersimpan saat dibuat, tanpa menunggu tombol Simpan. Menutup halaman ini tidak membatalkannya.",
+    voucherCountLabel: "Jumlah kode",
+    voucherPrefixLabel: "Awalan",
+    voucherPrefixPlaceholder: "LYNK-JAN",
+    voucherNoteLabel: "Catatan",
+    voucherNotePlaceholder: "Misalnya: penjualan Januari",
+    voucherCreate: "Buat kode",
+    voucherCreating: "Membuat…",
+    voucherEmpty: "Belum ada kode. Buat dulu di atas.",
+    voucherSummary: "kode belum terpakai dari",
+    voucherCopyNext: "Salin satu kode yang belum terpakai",
+    voucherCopied: "Kode disalin.",
+    voucherNoneLeft: "Semua kode sudah terpakai. Buat kode baru dulu.",
+    voucherExport: "Unduh daftar kode",
+    voucherDeleteOne: "Hapus kode",
+    voucherDeleteUnused: "Hapus semua yang belum terpakai",
+    voucherDeleting: "Menghapus…",
+    voucherStatusUnused: "Belum terpakai",
+    voucherStatusUsed: "Terpakai",
+    voucherLoading: "Memuat…",
+    voucherSharedLeft:
+      "Kode bersama masih tersimpan dan tetap berlaku. Kosongkan ruasnya untuk mematikannya.",
+    voucherStillActive:
+      "Kode sekali pakai masih ada dan tetap berlaku. Hapus dulu lewat pilihan di atas.",
     publicDesc: "Siapa pun dapat mendaftar tanpa biaya.",
     paidDesc: "Peserta membayar harga tetap untuk mendaftar.",
     priceLabel: "Harga",
@@ -2978,6 +3057,12 @@ const id: Dictionary = {
     codeNeededDesc: "Mintalah kodenya kepada pengelola atau pengajar Anda.",
     codeLabel: "Kode pendaftaran",
     codePlaceholder: "Ketik kodenya",
+    buyAtProvider: "Beli di Lynk.id",
+    buyDesc: "Anda akan menerima kode setelah pembayaran dikonfirmasi tim kami.",
+    haveCodeTitle: "Sudah punya kode?",
+    haveCodeSignIn: "Sudah punya kode? Masuk untuk menukarnya",
+    contactAdmin: "Ada kendala pembayaran? Chat admin",
+    contactAdminMessage: "Halo, saya ada kendala pembayaran untuk kelas:",
     loginToEnroll: "Masuk untuk mendaftar",
     loginNote: "Anda akan diminta masuk dulu, lalu kembali ke halaman ini.",
     alreadyEnrolled: "Anda sudah terdaftar di kelas ini.",
@@ -3931,6 +4016,45 @@ const en: Dictionary = {
     enrolCodePlaceholder: "For example CUTI2026",
     enrolCodeActive:
       "Share this code outside the system: printed, sent in a message, or read out in the training room.",
+    buyLinkLabel: "Purchase link",
+    buyLinkDesc:
+      "This product's address on Lynk.id. Filled in means a Buy button appears on the class page.",
+    buyLinkPlaceholder: "https://lynk.id/yourname/product",
+    buyLinkNote: "Leave empty if this class is not for sale yet. No Buy button will be shown.",
+    enrolModeTitle: "How people enrol",
+    enrolModeNone: "Anyone may enrol",
+    enrolModeNoneDesc: "No code. One click and they are in.",
+    enrolModeShared: "One code for everyone",
+    enrolModeSharedDesc:
+      "The same code is used by many people. Suited to one training group, not to selling.",
+    enrolModeVoucher: "Single-use codes",
+    enrolModeVoucherDesc:
+      "Each code can be redeemed by one person, then it is spent. This is what paid classes use.",
+    voucherImmediate:
+      "Codes are stored the moment they are made, without waiting for Save. Closing this page does not undo them.",
+    voucherCountLabel: "How many codes",
+    voucherPrefixLabel: "Prefix",
+    voucherPrefixPlaceholder: "LYNK-JAN",
+    voucherNoteLabel: "Note",
+    voucherNotePlaceholder: "For example: January sales",
+    voucherCreate: "Make codes",
+    voucherCreating: "Making…",
+    voucherEmpty: "No codes yet. Make some above.",
+    voucherSummary: "codes unused out of",
+    voucherCopyNext: "Copy one unused code",
+    voucherCopied: "Code copied.",
+    voucherNoneLeft: "Every code is used. Make new ones first.",
+    voucherExport: "Download the code list",
+    voucherDeleteOne: "Delete code",
+    voucherDeleteUnused: "Delete every unused code",
+    voucherDeleting: "Deleting…",
+    voucherStatusUnused: "Unused",
+    voucherStatusUsed: "Used",
+    voucherLoading: "Loading…",
+    voucherSharedLeft:
+      "The shared code is still stored and still works. Empty its field to switch it off.",
+    voucherStillActive:
+      "Single-use codes still exist and still work. Delete them first using the option above.",
     publicDesc: "Anyone can enroll at no cost.",
     paidDesc: "Learners pay a fixed price to enroll.",
     priceLabel: "Price",
@@ -4693,6 +4817,12 @@ const en: Dictionary = {
     codeNeededDesc: "Ask your administrator or instructor for the code.",
     codeLabel: "Enrolment code",
     codePlaceholder: "Type the code",
+    buyAtProvider: "Buy on Lynk.id",
+    buyDesc: "You will receive a code once our team confirms your payment.",
+    haveCodeTitle: "Already have a code?",
+    haveCodeSignIn: "Already have a code? Sign in to redeem it",
+    contactAdmin: "Trouble paying? Chat with an admin",
+    contactAdminMessage: "Hello, I am having trouble paying for this class:",
     loginToEnroll: "Sign in to enrol",
     loginNote: "You will be asked to sign in first, then brought back to this page.",
     alreadyEnrolled: "You are already enrolled in this class.",

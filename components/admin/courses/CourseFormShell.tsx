@@ -49,6 +49,7 @@ import { CourseMarkdownDialog } from "@/components/admin/courses/markdown/Course
 import { SopDialog } from "@/components/admin/courses/sop/SopDialog"
 import type { CertificateDefaults } from "@/lib/certificate-settings"
 import { useI18n } from "@/components/i18n/LocaleProvider"
+import type { Voucher } from "@/lib/vouchers"
 
 type ShellProps = {
   course: AdminCourseDetail
@@ -62,6 +63,7 @@ type ShellProps = {
   categoriesPromise: Promise<Category[]>
   prerequisitesPromise: Promise<CoursePrerequisite[]>
   rosterPromise: Promise<Paginated<CourseRosterEntry>>
+  vouchersPromise: Promise<Voucher[]>
   learnerCount: number
   /** Fitur AI menyala di server. Menentukan apakah tombol "Susun dari SOP" ada. */
   aiAktif: boolean
@@ -88,6 +90,7 @@ function CourseFormShellInner({
   categoriesPromise,
   prerequisitesPromise,
   rosterPromise,
+  vouchersPromise,
   learnerCount,
   aiAktif,
   isNew = false,
@@ -408,6 +411,8 @@ function CourseFormShellInner({
           <TabsContent value="settings">
             <Suspense fallback={<TabLoadingSkeleton label={t.editor.loadingSettings} />}>
               <SettingsTabStreamed
+                courseId={course.id}
+                vouchersPromise={vouchersPromise}
                 status={course.status}
                 instructorsPromise={instructorsPromise}
                 categoriesPromise={categoriesPromise}
@@ -449,6 +454,8 @@ function TabLoadingSkeleton({ label }: { label: string }) {
 }
 
 function SettingsTabStreamed({
+  courseId,
+  vouchersPromise,
   status,
   instructorsPromise,
   categoriesPromise,
@@ -456,6 +463,8 @@ function SettingsTabStreamed({
   certificateDefaultsPromise,
   certificateReadyPromise,
 }: {
+  courseId: string
+  vouchersPromise: Promise<Voucher[]>
   status: AdminCourseDetail["status"]
   instructorsPromise: Promise<Instructor[]>
   categoriesPromise: Promise<Category[]>
@@ -465,6 +474,8 @@ function SettingsTabStreamed({
 }) {
   return (
     <SettingsTab
+      courseId={courseId}
+      vouchers={use(vouchersPromise)}
       status={status}
       instructors={use(instructorsPromise)}
       categories={use(categoriesPromise)}

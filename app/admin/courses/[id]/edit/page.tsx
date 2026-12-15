@@ -8,6 +8,7 @@ import {
   listInstructors,
 } from "@/lib/courses-admin"
 import { getCourseRoster } from "@/lib/learners-admin"
+import { listVouchers } from "@/lib/vouchers-admin"
 import { parseListParams, type RawSearchParams } from "@/lib/pagination"
 import { CourseFormShell } from "@/components/admin/courses/CourseFormShell"
 import { aiAktif } from "@/lib/ai/client"
@@ -36,6 +37,9 @@ export default async function EditCoursePage({
   const categoriesPromise = listCategories()
   const prerequisitesPromise = listCoursesForPrerequisitePicker(id)
   const rosterPromise = getCourseRoster(id, rosterParams)
+  // Kode sekali pakai hanya dipakai tab Pengaturan, jadi ikut dioper sebagai
+  // promise alih-alih ditunggu di sini.
+  const vouchersPromise = listVouchers(id)
   // Kesiapan ikut dibaca supaya editor tidak menawarkan "Ikut Pengaturan
   // Utama" sebelum migrasinya dijalankan. Menawarkannya lebih dulu berarti
   // menulis NULL ke kolom yang masih not null -- gagal di basis data, dan
@@ -56,6 +60,7 @@ export default async function EditCoursePage({
       categoriesPromise={categoriesPromise}
       prerequisitesPromise={prerequisitesPromise}
       rosterPromise={rosterPromise}
+      vouchersPromise={vouchersPromise}
       certificateDefaultsPromise={certificateDefaultsPromise}
       certificateReadyPromise={certificateReadyPromise}
       learnerCount={learnerCount}

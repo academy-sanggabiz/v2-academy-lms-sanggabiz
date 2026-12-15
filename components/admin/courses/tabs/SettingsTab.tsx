@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { TriangleAlert } from "lucide-react"
 
 import { Input } from "@/components/ui/input"
@@ -17,6 +18,8 @@ import type { Category, Instructor } from "@/lib/courses"
 import type { CoursePrerequisite } from "@/lib/courses-admin"
 import { InstructorPicker } from "../InstructorPicker"
 import { CategoryPicker } from "../CategoryPicker"
+import { VoucherPanel } from "../VoucherPanel"
+import type { Voucher } from "@/lib/vouchers"
 import { PrerequisitesSettings } from "./PrerequisitesSettings"
 import { SequenceSettings } from "./SequenceSettings"
 import { CertificateSettings } from "./CertificateSettings"
@@ -26,7 +29,20 @@ import { useI18n } from "@/components/i18n/LocaleProvider"
 
 const LEVELS = ["beginner", "intermediate", "advanced"] as const
 
+/**
+ * Tiga cara masuk, dipilih satu.
+ *
+ * Bukan nilai yang disimpan: keadaannya DIBACA dari data yang ada -- ada
+ * baris voucher berarti "sekali pakai", ada kode bersama berarti "bersama".
+ * Menyimpan pilihan mode sebagai kolom tersendiri akan melahirkan keadaan
+ * keempat yang tidak mungkin: mode "tanpa kode" pada kursus yang kodenya
+ * masih ada, dan dua sumber kebenaran yang bisa berselisih.
+ */
+type ModePendaftaran = "tanpa" | "bersama" | "voucher"
+
 export function SettingsTab({
+  courseId,
+  vouchers,
   status,
   instructors,
   categories,
@@ -34,6 +50,8 @@ export function SettingsTab({
   certificateDefaults,
   certificateDefaultsReady,
 }: {
+  courseId: string
+  vouchers: Voucher[]
   /** Last-saved status -- `private` and `draft` are independent, and a private
    *  DRAFT is invisible even to invited learners (can_read_course requires
    *  published), which is easy to mistake for the feature being broken. */
@@ -53,12 +71,33 @@ export function SettingsTab({
     advanced: t.editor.levelAdvanced,
   }
 
-  function setField<K extends "level" | "isPrivate" | "enrollmentMode" | "price" | "kodeEnrol">(
-    key: K,
-    value: (typeof draft)[K]
-  ) {
+  function setField<
+    K extends "level" | "isPrivate" | "enrollmentMode" | "price" | "kodeEnrol" | "linkBeli",
+  >(key: K, value: (typeof draft)[K]) {
     dispatch({ type: "setField", patch: { [key]: value } })
   }
+
+  const [mode, setMode] = useState<ModePendaftaran>(
+    vouchers.length > 0 ? "voucher" : draft.kodeEnrol.trim() !== "" ? "bersama" : "tanpa"
+  )
+
+  // Berpindah KE "bersama" tidak menyentuh apa pun; berpindah KELUAR darinya
+  // mengosongkan kodenya, karena itulah satu-satunya cara mematikan kode
+  // bersama -- ketiadaan baris yang membuat pendaftaran bebas kembali.
+  // Voucher tidak ikut dihapus: menghapus kode yang sudah dijual orang bukan
+  // akibat yang pantas dari menggeser sebuah pilihan.
+  function gantiMode(baru: ModePendaftaran) {
+    setMode(baru)
+    if (baru !== "bersama" && draft.kodeEnrol.trim() !== "") {
+      setField("kodeEnrol", "")
+    }
+  }
+
+  const MODE: { nilai: ModePendaftaran; judul: string; isi: string }[] = [
+    { nilai: "tanpa", judul: t.editor.enrolModeNone, isi: t.editor.enrolModeNoneDesc },
+    { nilai: "bersama", judul: t.editor.enrolModeShared, isi: t.editor.enrolModeSharedDesc },
+    { nilai: "voucher", judul: t.editor.enrolModeVoucher, isi: t.editor.enrolModeVoucherDesc },
+  ]
 
   return (
     <div className="space-y-8">
@@ -124,19 +163,55 @@ export function SettingsTab({
           dua kunci untuk satu pintu hanya membingungkan.
         */}
         {!draft.isPrivate && (
-          <div className="space-y-1.5 rounded-lg border border-border p-3">
-            <Label htmlFor="kodeEnrol" className="text-sm font-medium">
-              {t.editor.enrolCodeLabel}
-            </Label>
-            <p className="text-xs text-muted-foreground">{t.editor.enrolCodeDesc}</p>
-            <Input
-              id="kodeEnrol"
-              value={draft.kodeEnrol}
-              placeholder={t.editor.enrolCodePlaceholder}
-              onChange={(e) => setField("kodeEnrol", e.target.value)}
-            />
-            {draft.kodeEnrol.trim() !== "" && (
-              <p className="text-xs text-muted-foreground">{t.editor.enrolCodeActive}</p>
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <p className="text-sm font-medium">{t.editor.enrolModeTitle}</p>
+            <RadioGroup
+              value={mode}
+              onValueChange={(value) => gantiMode(value as ModePendaftaran)}
+              className="gap-2"
+            >
+              {MODE.map(({ nilai, judul, isi }) => (
+                <label key={nilai} className="flex items-start gap-2.5 rounded-lg border border-border p-3">
+                  <RadioGroupItem value={nilai} className="mt-0.5" />
+                  <span>
+                    <span className="block text-sm font-medium">{judul}</span>
+                    <span className="block text-xs text-muted-foreground">{isi}</span>
+                  </span>
+                </label>
+              ))}
+            </RadioGroup>
+
+            {mode === "bersama" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="kodeEnrol" className="text-sm font-medium">
+                  {t.editor.enrolCodeLabel}
+                </Label>
+                <p className="text-xs text-muted-foreground">{t.editor.enrolCodeDesc}</p>
+                <Input
+                  id="kodeEnrol"
+                  value={draft.kodeEnrol}
+                  placeholder={t.editor.enrolCodePlaceholder}
+                  onChange={(e) => setField("kodeEnrol", e.target.value)}
+                />
+                {draft.kodeEnrol.trim() !== "" && (
+                  <p className="text-xs text-muted-foreground">{t.editor.enrolCodeActive}</p>
+                )}
+              </div>
+            )}
+
+            {mode === "voucher" && <VoucherPanel courseId={courseId} awal={vouchers} />}
+
+            {/*
+              Berpindah mode tidak menghapus apa pun yang sudah ada, dan itu
+              dikatakan terus terang. Kode yang masih tersimpan tetap membuka
+              kursus ini; layar yang diam soal itu akan membuat penyusun
+              mengira pintunya sudah tertutup padahal belum.
+            */}
+            {mode !== "bersama" && draft.kodeEnrol.trim() !== "" && (
+              <p className="text-xs text-muted-foreground">{t.editor.voucherSharedLeft}</p>
+            )}
+            {mode !== "voucher" && vouchers.length > 0 && (
+              <p className="text-xs text-muted-foreground">{t.editor.voucherStillActive}</p>
             )}
           </div>
         )}
@@ -176,6 +251,23 @@ export function SettingsTab({
               onChange={(e) => setField("price", Number(e.target.value) || 0)}
               placeholder={t.editor.pricePh}
             />
+          </div>
+        )}
+        {draft.enrollmentMode === "paid" && (
+          <div className="space-y-1.5">
+            <Label htmlFor="linkBeli">{t.editor.buyLinkLabel}</Label>
+            <p className="text-xs text-muted-foreground">{t.editor.buyLinkDesc}</p>
+            <Input
+              id="linkBeli"
+              type="url"
+              inputMode="url"
+              value={draft.linkBeli}
+              onChange={(e) => setField("linkBeli", e.target.value)}
+              placeholder={t.editor.buyLinkPlaceholder}
+            />
+            {draft.linkBeli.trim() === "" && (
+              <p className="text-xs text-muted-foreground">{t.editor.buyLinkNote}</p>
+            )}
           </div>
         )}
       </section>

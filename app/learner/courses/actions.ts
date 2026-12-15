@@ -22,16 +22,6 @@ export async function enroll(courseId: string, kode?: string): Promise<EnrollRes
   const userId = claimsData?.claims?.sub
   if (!userId) return { ok: false, error: "Anda perlu masuk untuk mengikuti kursus." }
 
-  /*
-   * Kursus berbayar tidak boleh didaftar sendiri. Belum ada gerbang pembayaran
-   * di aplikasi ini: tanpa pemeriksaan ini, menekan "Ikuti kursus" memberi
-   * akses penuh ke kursus berharga Rp berapa pun, lalu
-   * recordEnrollmentTransaction() mencatatnya sebagai transaksi `completed`
-   * sebesar harga penuh -- jadi pembukuannya ikut menyatakan sesuatu yang tidak
-   * pernah dibayar. Sampai ada pembayaran sungguhan, pendaftaran berbayar
-   * hanya lewat admin (lib/learners-admin.ts), yang memang mengonfirmasi
-   * pembayarannya di luar sistem.
-   */
   const { data: course, error: courseError } = await supabase
     .from("courses")
     .select("price")
@@ -41,13 +31,6 @@ export async function enroll(courseId: string, kode?: string): Promise<EnrollRes
   if (courseError || !course) {
     console.error("enroll (course lookup) failed:", courseError?.message)
     return { ok: false, error: "Kursus tidak ditemukan." }
-  }
-
-  if (course.price > 0) {
-    return {
-      ok: false,
-      error: "Kursus ini berbayar dan belum bisa didaftar sendiri. Hubungi pengelola untuk didaftarkan.",
-    }
   }
 
   /*
@@ -76,10 +59,39 @@ export async function enroll(courseId: string, kode?: string): Promise<EnrollRes
         error: "Kursus ini berbayar dan belum bisa didaftar sendiri. Hubungi pengelola untuk didaftarkan.",
       }
     }
+    if (hasil === "kode_terpakai") {
+      return {
+        ok: false,
+        error:
+          "Kode itu sudah dipakai. Satu kode hanya untuk satu orang. Hubungi tim kami lewat WhatsApp.",
+      }
+    }
     if (hasil !== "ok") {
       return { ok: false, error: "Kursus ini tidak bisa didaftar sendiri. Hubungi pengelola." }
     }
   } else {
+    /*
+     * Kursus berbayar TANPA kode tidak boleh didaftar sendiri.
+     *
+     * Pemeriksaannya ada di cabang ini saja, bukan di atas seperti dulu.
+     * Sejak kode sekali pakai ada, kursus berbayar punya jalan masuk yang sah
+     * -- satu voucher = satu pembayaran yang sudah dikonfirmasi tim -- dan
+     * `gabung_dengan_kode()` yang memutuskan kode mana yang berhak. Pagar di
+     * atas akan menutup jalan itu sebelum kodenya sempat diperiksa.
+     *
+     * Di sini, tanpa kode sama sekali, alasan lamanya masih berlaku penuh:
+     * menekan "Ikuti kursus" akan memberi akses penuh ke kursus berharga Rp
+     * berapa pun, dan recordEnrollmentTransaction() mencatatnya sebagai
+     * transaksi `completed` sebesar harga penuh -- pembukuan yang menyatakan
+     * sesuatu yang tidak pernah dibayar.
+     */
+    if (course.price > 0) {
+      return {
+        ok: false,
+        error: "Kursus ini berbayar dan belum bisa didaftar sendiri. Hubungi pengelola untuk didaftarkan.",
+      }
+    }
+
     const { error } = await supabase
       .from("enrollments")
       .upsert(

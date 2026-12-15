@@ -114,6 +114,8 @@ export type CourseDraft = {
    * basis data (`gabung_dengan_kode`), bukan di layar ini.
    */
   kodeEnrol: string
+  /** Tautan produk Lynk.id untuk tombol Beli. Kosong = tombol tidak muncul. */
+  linkBeli: string
   // Minimum weighted final course grade for certificate eligibility.
   passingGrade: number
   // A real courses column, previously written outside the form by
@@ -353,6 +355,7 @@ export function draftFromDetail(course: AdminCourseDetail): CourseDraft {
     price: course.price ?? 0,
     isPrivate: course.is_private,
     kodeEnrol: course.kode_enrol ?? "",
+    linkBeli: course.link_beli ?? "",
     passingGrade: course.passing_grade,
     requirePrerequisites: course.require_prerequisites,
     sequential: course.sequential ?? false,
@@ -560,6 +563,23 @@ export const courseDraftSchema = z.object({
     .string()
     .refine((v) => v.trim() === "" || v.trim().length >= 6, "Kode minimal 6 karakter")
     .default(""),
+  /*
+   * https saja, sama dengan constraint courses_link_beli_https.
+   *
+   * Diperiksa di sini supaya penyusun tahu sebelum menyimpan, dan di basis
+   * data supaya jalur apa pun tunduk pada aturan sama. Tombol beli yang
+   * mengantar orang ke halaman tanpa enkripsi, lalu meminta mereka membayar
+   * di sana, bukan hal yang boleh kita pasang sendiri.
+   */
+  linkBeli: z
+    .string()
+    .trim()
+    .max(2000)
+    .refine(
+      (v) => v === "" || /^https:\/\/\S+$/.test(v),
+      "Tautan harus diawali https://"
+    )
+    .default(""),
   passingGrade: z.number().int().min(0).max(100),
   requirePrerequisites: z.boolean(),
   sequential: z.boolean(),
@@ -582,4 +602,5 @@ export type CourseFormValues = Pick<
   | "price"
   | "isPrivate"
   | "kodeEnrol"
+  | "linkBeli"
 >
