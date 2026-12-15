@@ -5,7 +5,16 @@ import { revalidatePath } from "next/cache"
 import { createClient } from "@/lib/supabase/server"
 import { recordEnrollmentTransaction } from "@/lib/transactions-server"
 
-export type EnrollResult = { ok: true } | { ok: false; error: string }
+/**
+ * `butuhKode` berarti: kelasnya perlu kode, dan pemanggilnya tidak mengirim
+ * satu pun. Dibedakan dari galat biasa karena tindakan yang perlu diambil
+ * berbeda -- bukan "coba lagi", melainkan "tampilkan kotak kodenya".
+ *
+ * Ada karena tombol di sisi peserta (`EnrollButton`) dipakai di tiga layar
+ * yang tidak semuanya tahu kelasnya berkode. Tanpa tanda ini mereka hanya
+ * bisa menebak dari kalimat galatnya.
+ */
+export type EnrollResult = { ok: true } | { ok: false; error: string; butuhKode?: boolean }
 
 /**
  * `kode` hanya dipakai untuk kursus berkode, dan TIDAK diperiksa di sini.
@@ -41,6 +50,24 @@ export async function enroll(courseId: string, kode?: string): Promise<EnrollRes
   const { data: butuhKode } = await supabase.rpc("kursus_butuh_kode", { cid: courseId })
 
   if (butuhKode === true) {
+    /*
+     * Kode kosong BUKAN kode salah.
+     *
+     * Sebelum pemeriksaan ini, `gabung_dengan_kode()` dipanggil dengan string
+     * kosong, membandingkannya dengan kode sungguhan, dan wajar saja menjawab
+     * `kode_salah`. Peserta di layar /learner/courses/[id] lalu membaca
+     * "Kodenya tidak cocok" pada layar yang tidak pernah menawarkan tempat
+     * mengetik kode -- tuduhan atas sesuatu yang tidak pernah mereka lakukan,
+     * dan jalan buntu yang terlihat seperti kerusakan.
+     */
+    if (!kode?.trim()) {
+      return {
+        ok: false,
+        butuhKode: true,
+        error: "Kelas ini perlu kode pendaftaran. Masukkan kodenya untuk ikut.",
+      }
+    }
+
     const { data: hasil, error: rpcError } = await supabase.rpc("gabung_dengan_kode", {
       p_course_id: courseId,
       p_kode: kode ?? "",

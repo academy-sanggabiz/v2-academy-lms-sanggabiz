@@ -12,6 +12,7 @@ import { CourseNotes } from "@/components/learner/CourseNotes"
 import { PerkembanganPesertaCard } from "@/components/perkembangan/PerkembanganPesertaCard"
 import { getPerkembanganPeserta } from "@/lib/perkembangan-server"
 import { getCourseDetail } from "@/lib/courses-server"
+import { kursusButuhKode } from "@/lib/catalog-server"
 import { getEnrollmentProgress, getLearnerCourseGrade } from "@/lib/enrollments-server"
 import { formatCourseAccess } from "@/lib/courses"
 import { getCourseNotes } from "@/lib/notes-server"
@@ -47,6 +48,9 @@ export default async function CourseDetailPage({
   // null bila kursusnya tidak punya kuis ukur sama sekali; kartunya lalu
   // tidak dirender, jadi halaman kursus lama tidak berubah sebaris pun.
   const perkembangan = enrolled ? await getPerkembanganPeserta(course.id) : null
+  // Hanya dibaca ketika memang relevan: yang sudah terdaftar tidak akan
+  // melihat tombol ikut, jadi tidak ada gunanya bertanya.
+  const butuhKode = enrolled ? false : await kursusButuhKode(course.id)
   const price = formatCourseAccess(course, t.courses)
   const initialOpen = enrollParam === "required"
 
@@ -177,6 +181,7 @@ export default async function CourseDetailPage({
             state={!enrolled ? "not_enrolled" : started ? "in_progress" : "not_started"}
             size="xl"
             className="w-full"
+            butuhKode={butuhKode}
           />
 
           {sertifikat && (
