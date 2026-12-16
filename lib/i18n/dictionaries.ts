@@ -1319,6 +1319,7 @@ export type Dictionary = {
     buyDesc: string
     haveCodeTitle: string
     haveCodeSignIn: string
+    redeemCode: string
     contactAdmin: string
     contactAdminMessage: string
     loginToEnroll: string
@@ -3061,6 +3062,7 @@ const id: Dictionary = {
     buyDesc: "Anda akan menerima kode setelah pembayaran dikonfirmasi tim kami.",
     haveCodeTitle: "Sudah punya kode?",
     haveCodeSignIn: "Sudah punya kode? Masuk untuk menukarnya",
+    redeemCode: "Tukarkan kode",
     contactAdmin: "Ada kendala pembayaran? Chat admin",
     contactAdminMessage: "Halo, saya ada kendala pembayaran untuk kelas:",
     loginToEnroll: "Masuk untuk mendaftar",
@@ -4821,6 +4823,7 @@ const en: Dictionary = {
     buyDesc: "You will receive a code once our team confirms your payment.",
     haveCodeTitle: "Already have a code?",
     haveCodeSignIn: "Already have a code? Sign in to redeem it",
+    redeemCode: "Redeem code",
     contactAdmin: "Trouble paying? Chat with an admin",
     contactAdminMessage: "Hello, I am having trouble paying for this class:",
     loginToEnroll: "Sign in to enrol",

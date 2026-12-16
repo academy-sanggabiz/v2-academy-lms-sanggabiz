@@ -8,11 +8,14 @@ import { CourseThumb } from "@/components/CourseThumb"
 import { CourseCurriculumGate } from "@/components/learner/CourseCurriculumGate"
 import { getLearnerCertificateForCourse } from "@/lib/certificates-server"
 import { EnrollButton } from "@/components/learner/EnrollButton"
+import { EnrollPanel } from "@/components/catalog/EnrollPanel"
 import { CourseNotes } from "@/components/learner/CourseNotes"
 import { PerkembanganPesertaCard } from "@/components/perkembangan/PerkembanganPesertaCard"
 import { getPerkembanganPeserta } from "@/lib/perkembangan-server"
 import { getCourseDetail } from "@/lib/courses-server"
 import { kursusButuhKode } from "@/lib/catalog-server"
+import { getKontakWhatsapp } from "@/lib/landing-server"
+import { waHref } from "@/lib/whatsapp"
 import { getEnrollmentProgress, getLearnerCourseGrade } from "@/lib/enrollments-server"
 import { formatCourseAccess } from "@/lib/courses"
 import { getCourseNotes } from "@/lib/notes-server"
@@ -52,6 +55,23 @@ export default async function CourseDetailPage({
   // melihat tombol ikut, jadi tidak ada gunanya bertanya.
   const butuhKode = enrolled ? false : await kursusButuhKode(course.id)
   const price = formatCourseAccess(course, t.courses)
+
+  /*
+   * Kelas berbayar memakai panel yang sama dengan halaman kelas publik.
+   *
+   * Sebelumnya layar ini hanya punya tombol "Ikuti kursus" -- tanpa tombol
+   * beli, tanpa jalan bertanya. Peserta yang masuk lewat sini melihat harga,
+   * lalu kotak kode yang pasti ditolak (kelas berbayar tidak dibuka kode
+   * bersama), dan tidak ada apa pun yang menyebutkan di mana membelinya.
+   * Buntu, di layar yang justru dipakai orang yang sudah punya akun.
+   *
+   * Dipinjam utuh, bukan ditiru: alur beli yang ditulis dua kali akan
+   * berbeda bunyinya di layar kedua dalam hitungan minggu.
+   */
+  const berbayar = !enrolled && course.price > 0
+  const nomorWa = berbayar ? await getKontakWhatsapp() : null
+  const kontakHref =
+    nomorWa ? waHref(nomorWa, `${t.catalog.contactAdminMessage} ${course.title}`) : null
   const initialOpen = enrollParam === "required"
 
   // Butir C4: kursus 64 pelajaran yang hanya menyodorkan totalnya membuat orang
@@ -176,13 +196,26 @@ export default async function CourseDetailPage({
             <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">{price}</span>
           </div>
 
-          <EnrollButton
-            courseId={course.id}
-            state={!enrolled ? "not_enrolled" : started ? "in_progress" : "not_started"}
-            size="xl"
-            className="w-full"
-            butuhKode={butuhKode}
-          />
+          {berbayar ? (
+            <EnrollPanel
+              courseId={course.id}
+              state="berbayar"
+              priceLabel={price}
+              linkBeli={course.link_beli}
+              kontakHref={kontakHref}
+              masuk
+              // Harganya sudah tercetak besar tepat di atas panel ini.
+              tampilkanHarga={false}
+            />
+          ) : (
+            <EnrollButton
+              courseId={course.id}
+              state={!enrolled ? "not_enrolled" : started ? "in_progress" : "not_started"}
+              size="xl"
+              className="w-full"
+              butuhKode={butuhKode}
+            />
+          )}
 
           {sertifikat && (
             <Button

@@ -38,6 +38,7 @@ export function EnrollPanel({
   linkBeli = null,
   kontakHref = null,
   masuk = false,
+  tampilkanHarga = true,
 }: {
   courseId: string
   state: EnrollState
@@ -48,6 +49,13 @@ export function EnrollPanel({
   kontakHref?: string | null
   /** Apakah pengunjung sudah masuk. Hanya dipakai keadaan berbayar. */
   masuk?: boolean
+  /**
+   * Halaman kelas publik menampilkan harganya di dalam panel ini. Halaman
+   * peserta sudah mencetaknya besar-besar tepat di atas, jadi di sana ia
+   * dimatikan -- satu harga yang sama tiga kali dalam satu kartu membuat
+   * orang mengira ada tiga angka yang berbeda.
+   */
+  tampilkanHarga?: boolean
 }) {
   const { t } = useI18n()
 
@@ -77,6 +85,7 @@ export function EnrollPanel({
         linkBeli={linkBeli}
         kontakHref={kontakHref}
         masuk={masuk}
+        tampilkanHarga={tampilkanHarga}
       />
     )
   }
@@ -138,20 +147,24 @@ function PanelBerbayar({
   linkBeli,
   kontakHref,
   masuk,
+  tampilkanHarga,
 }: {
   courseId: string
   priceLabel: string
   linkBeli: string | null
   kontakHref: string | null
   masuk: boolean
+  tampilkanHarga: boolean
 }) {
   const { t } = useI18n()
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-center text-sm font-semibold">
-        {priceLabel}
-      </div>
+      {tampilkanHarga && (
+        <div className="rounded-lg border border-border bg-muted/40 px-3 py-2.5 text-center text-sm font-semibold">
+          {priceLabel}
+        </div>
+      )}
 
       {linkBeli ? (
         <div className="flex flex-col gap-2">
@@ -175,7 +188,10 @@ function PanelBerbayar({
       {masuk ? (
         <div className="space-y-2 border-t border-border pt-3">
           <p className="text-sm font-semibold">{t.catalog.haveCodeTitle}</p>
-          <FormKode courseId={courseId} />
+          {/* Bukan "Daftar, tanpa biaya": kalimat itu benar untuk kelas
+              gratis berkode, dan membantah dirinya sendiri tepat di bawah
+              harga Rp 8.000. */}
+          <FormKode courseId={courseId} label={t.catalog.redeemCode} />
         </div>
       ) : (
         <TautanMasuk courseId={courseId} />
@@ -254,7 +270,7 @@ function TombolMasuk({ courseId }: { courseId: string }) {
   )
 }
 
-function FormKode({ courseId }: { courseId: string }) {
+function FormKode({ courseId, label }: { courseId: string; label?: string }) {
   const { t } = useI18n()
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -294,7 +310,7 @@ function FormKode({ courseId }: { courseId: string }) {
           })
         }
       >
-        {t.catalog.enrollFree}
+        {label ?? t.catalog.enrollFree}
       </Button>
     </div>
   )
