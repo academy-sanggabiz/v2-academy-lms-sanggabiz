@@ -27,6 +27,13 @@ export function PublicFooter({ locale }: { locale: Locale }) {
         <Link href="/legal/privasi" className="underline underline-offset-4">
           {t.landing.privacy}
         </Link>
+        {/* Dokumen aplikasi TikTok "Konten Harian" (lihat lib/konten-harian.ts). */}
+        <Link href="/tiktok/terms" className="underline underline-offset-4">
+          {t.landing.tiktokTerms}
+        </Link>
+        <Link href="/tiktok/privacy" className="underline underline-offset-4">
+          {t.landing.tiktokPrivacy}
+        </Link>
       </div>
       <div className="text-xs text-muted-foreground">© 2026 Sanggabiz</div>
     </footer>

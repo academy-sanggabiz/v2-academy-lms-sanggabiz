@@ -280,6 +280,9 @@ try {
     "/auth/auth-code-error",
     "/auth/lupa-sandi",
     "/legal/privasi",
+    // Dokumen aplikasi TikTok "Konten Harian": dibaca peninjau TikTok.
+    "/tiktok/terms",
+    "/tiktok/privacy",
     // Katalog kelas publik: halaman pertama yang dilihat pengunjung yang
     // belum punya akun, jadi ia tidak boleh lolos hanya karena ada sesi.
     // Dokumentasi API: terbuka untuk umum dan dibaca tim IT pelanggan.

@@ -1452,6 +1452,8 @@ export type Dictionary = {
     viewProfile: string
     footerTagline: string
     privacy: string
+    tiktokTerms: string
+    tiktokPrivacy: string
   }
   display: {
     title: string
@@ -3195,6 +3197,8 @@ const id: Dictionary = {
     footerTagline:
       "Kembangkan diri Anda melalui pengetahuan bersama Sanggabiz. Akses kursus berkualitas yang dirancang untuk membantu Anda mencapai tujuan.",
     privacy: "Privasi",
+    tiktokTerms: "Ketentuan TikTok",
+    tiktokPrivacy: "Privasi TikTok",
   },
   display: {
     title: "Tampilan",
@@ -4957,6 +4961,8 @@ const en: Dictionary = {
     footerTagline:
       "Grow through knowledge with Sanggabiz. Quality courses designed to help you reach your goals.",
     privacy: "Privacy",
+    tiktokTerms: "TikTok Terms",
+    tiktokPrivacy: "TikTok Privacy",
   },
   display: {
     title: "Display",
