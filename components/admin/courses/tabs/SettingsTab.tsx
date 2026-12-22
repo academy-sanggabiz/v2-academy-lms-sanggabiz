@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { TriangleAlert } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -81,16 +82,23 @@ export function SettingsTab({
     vouchers.length > 0 ? "voucher" : draft.kodeEnrol.trim() !== "" ? "bersama" : "tanpa"
   )
 
-  // Berpindah KE "bersama" tidak menyentuh apa pun; berpindah KELUAR darinya
-  // mengosongkan kodenya, karena itulah satu-satunya cara mematikan kode
-  // bersama -- ketiadaan baris yang membuat pendaftaran bebas kembali.
-  // Voucher tidak ikut dihapus: menghapus kode yang sudah dijual orang bukan
-  // akibat yang pantas dari menggeser sebuah pilihan.
+  /*
+   * Mengganti pilihan TIDAK menghapus apa pun.
+   *
+   * Versi pertama mengosongkan `kodeEnrol` begitu pilihannya bergeser keluar
+   * dari "bersama", dan simpan berikutnya menghapus baris kodenya. Satu klik
+   * pada sebuah radio -- gerakan yang orang lakukan hanya untuk MELIHAT
+   * pilihan lain -- menghancurkan kode yang sedang dipakai, tanpa satu kata
+   * peringatan pun. Lebih buruk: catatan "kode bersama masih tersimpan" di
+   * bawah tidak pernah bisa muncul, karena ruasnya sudah dikosongkan sebelum
+   * syaratnya diperiksa. Terjadi sungguhan pada kelas "Peta Beasiswa 2027":
+   * kodenya lenyap dan kelasnya terbuka bebas sampai ada yang menyadarinya.
+   *
+   * Kini pilihan hanya mengganti yang tampak. Yang menghapus kode adalah
+   * tombol yang berbunyi "Hapus kode bersama", ditekan dengan sengaja.
+   */
   function gantiMode(baru: ModePendaftaran) {
     setMode(baru)
-    if (baru !== "bersama" && draft.kodeEnrol.trim() !== "") {
-      setField("kodeEnrol", "")
-    }
   }
 
   const MODE: { nilai: ModePendaftaran; judul: string; isi: string }[] = [
@@ -202,13 +210,26 @@ export function SettingsTab({
             {mode === "voucher" && <VoucherPanel courseId={courseId} awal={vouchers} />}
 
             {/*
-              Berpindah mode tidak menghapus apa pun yang sudah ada, dan itu
-              dikatakan terus terang. Kode yang masih tersimpan tetap membuka
-              kursus ini; layar yang diam soal itu akan membuat penyusun
-              mengira pintunya sudah tertutup padahal belum.
+              Berpindah mode tidak menghapus apa pun, dan itu dikatakan terus
+              terang. Kode yang masih tersimpan tetap MENGUNCI kursus ini;
+              layar yang diam soal itu membuat penyusun mengira pintunya sudah
+              terbuka padahal belum -- dan sebaliknya.
             */}
             {mode !== "bersama" && draft.kodeEnrol.trim() !== "" && (
-              <p className="text-xs text-muted-foreground">{t.editor.voucherSharedLeft}</p>
+              <div className="flex items-start gap-2 rounded-lg border border-pill-border bg-draft-background p-3 text-xs">
+                <TriangleAlert className="mt-px size-4 shrink-0 text-destructive" aria-hidden />
+                <div className="min-w-0 space-y-2">
+                  <p>{t.editor.voucherSharedLeft}</p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setField("kodeEnrol", "")}
+                  >
+                    {t.editor.sharedRemove}
+                  </Button>
+                </div>
+              </div>
             )}
             {mode !== "voucher" && vouchers.length > 0 && (
               <p className="text-xs text-muted-foreground">{t.editor.voucherStillActive}</p>

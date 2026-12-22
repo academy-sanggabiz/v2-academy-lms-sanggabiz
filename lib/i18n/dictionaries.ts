@@ -504,6 +504,7 @@ export type Dictionary = {
     voucherLoading: string
     voucherSharedLeft: string
     voucherStillActive: string
+    sharedRemove: string
     draftWarnTitle: string
     draftWarnRest: string
     privateNote: string
@@ -2293,7 +2294,8 @@ const id: Dictionary = {
     voucherStatusUsed: "Terpakai",
     voucherLoading: "Memuat…",
     voucherSharedLeft:
-      "Kode bersama masih tersimpan dan tetap berlaku. Kosongkan ruasnya untuk mematikannya.",
+      "Kelas ini masih punya kode bersama, dan pendaftaran tetap terkunci olehnya. Hapus bila memang tidak dipakai lagi.",
+    sharedRemove: "Hapus kode bersama",
     voucherStillActive:
       "Kode sekali pakai masih ada dan tetap berlaku. Hapus dulu lewat pilihan di atas.",
     publicDesc: "Siapa pun dapat mendaftar tanpa biaya.",
@@ -4058,7 +4060,8 @@ const en: Dictionary = {
     voucherStatusUsed: "Used",
     voucherLoading: "Loading…",
     voucherSharedLeft:
-      "The shared code is still stored and still works. Empty its field to switch it off.",
+      "This class still has a shared code, and enrolment stays locked by it. Delete it if it is no longer in use.",
+    sharedRemove: "Delete the shared code",
     voucherStillActive:
       "Single-use codes still exist and still work. Delete them first using the option above.",
     publicDesc: "Anyone can enroll at no cost.",
