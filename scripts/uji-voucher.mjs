@@ -22,8 +22,10 @@
  *      sebagai pembelian -- kalau tidak, laporan penjualan kosong.
  *   6. Orang KEDUA dengan kode yang sama ditolak `kode_terpakai`. Inilah
  *      seluruh alasan fitur ini ada.
- *   7. Kode BERSAMA tidak membuka kursus berbayar. Satu kode yang beredar
- *      tidak boleh membuka kelas berbayar untuk selamanya.
+ *   7. Kode BERSAMA membuka kursus berbayar, dan penukarannya tercatat
+ *      sebagai pembelian. Aturan ini dibalik atas keputusan pemilik pada 23
+ *      Des 2026 (lihat 20261223010000_kode_bersama_kelas_berbayar.sql);
+ *      pernyataan ini ada supaya pembalikannya tidak diam-diam kembali.
  *
  * Kursus ujinya dibuat dan dihapus lagi oleh skrip ini.
  */
@@ -203,9 +205,20 @@ try {
     p_kode: KODE_BERSAMA,
   })
   periksa(
-    "kode bersama TIDAK membuka kursus berbayar",
-    bersama === "berbayar",
+    "kode bersama MEMBUKA kursus berbayar",
+    bersama === "ok",
     `nilai=${JSON.stringify(bersama)}`
+  )
+
+  const rTrx2 = await fetch(
+    `${URL_}/rest/v1/transactions?select=amount,gateway&course_id=eq.${kursusId}&learner_id=eq.${orangKedua.id}`,
+    { headers: SVC }
+  )
+  const trx2 = await rTrx2.json()
+  periksa(
+    "penukaran kode bersama ikut tercatat sebagai pembelian",
+    Array.isArray(trx2) && trx2.length === 1 && Number(trx2[0].amount) === HARGA,
+    JSON.stringify(trx2)
   )
 } finally {
   if (kursusId) {

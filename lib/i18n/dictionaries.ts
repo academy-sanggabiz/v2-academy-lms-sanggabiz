@@ -2268,10 +2268,10 @@ const id: Dictionary = {
     enrolModeNoneDesc: "Tanpa kode. Satu klik langsung masuk kelas.",
     enrolModeShared: "Satu kode untuk semua",
     enrolModeSharedDesc:
-      "Kode yang sama dipakai banyak orang. Cocok untuk satu angkatan pelatihan, bukan untuk penjualan.",
+      "Kode yang sama dipakai banyak orang. Bisa untuk kelas berbayar, tetapi satu kode yang bocor membuka kelas itu bagi siapa pun.",
     enrolModeVoucher: "Kode sekali pakai",
     enrolModeVoucherDesc:
-      "Tiap kode hanya bisa ditukar satu orang, lalu habis. Inilah yang dipakai untuk kelas berbayar.",
+      "Tiap kode hanya bisa ditukar satu orang, lalu habis. Paling aman untuk kelas berbayar.",
     voucherImmediate:
       "Kode tersimpan saat dibuat, tanpa menunggu tombol Simpan. Menutup halaman ini tidak membatalkannya.",
     voucherCountLabel: "Jumlah kode",
@@ -4034,10 +4034,10 @@ const en: Dictionary = {
     enrolModeNoneDesc: "No code. One click and they are in.",
     enrolModeShared: "One code for everyone",
     enrolModeSharedDesc:
-      "The same code is used by many people. Suited to one training group, not to selling.",
+      "The same code is used by many people. It works for paid classes, but one leaked code opens that class to anyone.",
     enrolModeVoucher: "Single-use codes",
     enrolModeVoucherDesc:
-      "Each code can be redeemed by one person, then it is spent. This is what paid classes use.",
+      "Each code can be redeemed by one person, then it is spent. The safest choice for paid classes.",
     voucherImmediate:
       "Codes are stored the moment they are made, without waiting for Save. Closing this page does not undo them.",
     voucherCountLabel: "How many codes",
